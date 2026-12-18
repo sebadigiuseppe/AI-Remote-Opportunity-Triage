@@ -5,10 +5,29 @@ import html
 import requests
 import feedparser
 import streamlit as st
+from pypdf import PdfReader
 from google import genai
 from google.genai import types
 
-st.set_page_config(page_title="AI Opportunity Triage", page_icon="🎯", layout="wide")
+st.set_page_config(
+    page_title="AI Opportunity Triage",
+    page_icon="🎯",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# Hace siempre visible el botón nativo de colapsar/expandir el menú izquierdo
+st.markdown(
+    """
+    <style>
+      [data-testid="stSidebarCollapseButton"] {
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 MODELOS = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-4-hydrogen"]
 PAISES_CERRADOS = {
@@ -16,28 +35,93 @@ PAISES_CERRADOS = {
     "europe", "germany", "france", "australia", "netherlands", "spain"
 }
 
-PERFIL_BASE_EJEMPLO = """Role & Background:
-Senior Technical Delivery Manager / Technical Customer Success & Implementation Leader (10+ years remote for US companies).
-Fluent English and Spanish (no French, German, or Portuguese).
-Experience in enterprise SaaS, release governance, SLA optimization, and C-level executive reporting.
+SOURCE_URLS = {
+    "Remotive": "https://remotive.com",
+    "Himalayas": "https://himalayas.app/jobs",
+    "Jobicy": "https://jobicy.com",
+    "We Work Remotely (CS)": "https://weworkremotely.com",
+    "We Work Remotely (Mgmt)": "https://weworkremotely.com",
+    "We Work Remotely (Product)": "https://weworkremotely.com",
+    "RemoteJobs.lat": "https://remotejobs.lat",
+    "Indeed": "https://ar.indeed.com",
+}
+
+EJEMPLO_KEYWORDS = "project manager, delivery manager, operations, implementation, onboarding, customer success, product ops"
+EJEMPLO_PERFIL = """Role & Experience:
+Senior Technical Delivery / Operations / Customer Success Manager with 8+ years leading remote software teams and enterprise client rollouts.
+Languages: Fluent English and Spanish.
 
 Preferences & Hard Rules:
-1. Must be 100% remote and eligible from Latin America / Argentina / Worldwide / Americas time zones.
-2. Reject (score <= 2) if US work authorization, physical relocation, or a 3rd language is mandatory.
-3. Reject (score <= 2) if a university degree is strictly mandatory with no equivalent-experience path.
-4. Prioritize (score 7-10) Delivery Manager, Operations Manager, Implementation, Onboarding, Technical Account Management, or Customer Success roles.
-"""
+1. Must be 100% remote and open to my region / time zone (e.g., LATAM / Worldwide / Americas).
+2. Score <= 2 if US work authorization, physical relocation, or a 3rd language is required.
+3. Score <= 2 if a university degree is strictly mandatory with no equivalent experience path.
+4. Prioritize (score 7-10) Delivery Management, Implementation, Operations, or Technical Customer Success."""
+
+# Inicializar estado de sesión
+for clave, valor_default in {
+    "keywords_input": "",
+    "excl_loc_input": "us only, usa only, united states only, uk only, canada only, onsite, hybrid",
+    "perfil_input": "",
+    "search_done": False,
+}.items():
+    if clave not in st.session_state:
+        st.session_state[clave] = valor_default
+
 
 def limpiar_html(texto):
     texto = re.sub(r"<[^>]+>", " ", texto or "")
     return re.sub(r"\s+", " ", html.unescape(texto)).strip()
+
+
+def a_texto(val):
+    if isinstance(val, list):
+        return " · ".join(str(x) for x in val)
+    return str(val or "")
+
+
+def extraer_texto_archivo(uploaded_file):
+    nombre = uploaded_file.name.lower()
+    if nombre.endswith(".pdf"):
+        reader = PdfReader(uploaded_file)
+        paginas = [p.extract_text() or "" for p in reader.pages]
+        return "\n".join(paginas).strip()
+    return uploaded_file.read().decode("utf-8", errors="ignore").strip()
+
+
+def extraer_perfil_con_ia(client, texto_cv):
+    prompt = f"""
+Extract a structured job-search profile from this resume/document.
+Return ONLY valid JSON with two string fields:
+{{
+  "keywords": "comma-separated target job title keywords (5 to 8 concise role keywords in English, e.g. project manager, delivery manager, customer success)",
+  "profile_summary": "concise summary of experience, skills, languages, and suggested remote filtering rules based on the resume"
+}}
+
+RESUME TEXT:
+{texto_cv[:8000]}
+"""
+    for modelo in MODELOS:
+        try:
+            resp = client.models.generate_content(model=modelo, contents=prompt)
+            raw = (resp.text or "").strip()
+            match = re.search(r"\{.*\}", raw, re.DOTALL)
+            if match:
+                raw = match.group(0)
+            return json.loads(raw)
+        except Exception:
+            time.sleep(1)
+    raise RuntimeError("Could not parse resume with Gemini right now.")
+
 
 def prefiltrar(titulo, ubicacion, keywords, excl_loc):
     t = titulo.lower()
     u = (ubicacion or "").strip().lower()
     if any(bad in u for bad in excl_loc) or u in PAISES_CERRADOS:
         return False
+    if not keywords:
+        return True
     return any(k in t for k in keywords)
+
 
 def obtener_remotive(keywords, excl_loc):
     ofertas = []
@@ -54,26 +138,24 @@ def obtener_remotive(keywords, excl_loc):
                     "empresa": job.get("company_name", ""),
                     "ubicacion": loc,
                     "url": job.get("url", ""),
-                    "descripcion": limpiar_html(job.get("description", ""))[:1300]
+                    "descripcion": limpiar_html(job.get("description", ""))[:1300],
                 })
     except Exception as e:
-        st.warning(f"Remotive aviso: {e}")
+        st.warning(f"Remotive notice: {e}")
     return ofertas
+
 
 def obtener_himalayas(keywords, excl_loc):
     ofertas = []
-    queries = ["customer success", "implementation", "delivery manager", "operations manager"]
-    permitidos = {"argentina", "latin america", "latam", "south america", "americas", "worldwide", "anywhere"}
+    queries = keywords[:4] if keywords else ["remote", "manager", "operations"]
     for q in queries:
         try:
-            r = requests.get(f"https://himalayas.app/jobs/api/search?q={q}&limit=20", timeout=20)
+            r = requests.get(f"https://himalayas.app/jobs/api/search?q={requests.utils.quote(q)}&limit=20", timeout=20)
             r.raise_for_status()
             for job in r.json().get("jobs", []):
                 titulo = job.get("title", "")
                 locs = job.get("locationRestrictions") or []
                 loc_str = ", ".join(locs) if locs else "Worldwide"
-                if locs and not any(p in loc_str.lower() for p in permitidos):
-                    continue
                 if prefiltrar(titulo, loc_str, keywords, excl_loc):
                     ofertas.append({
                         "fuente": "Himalayas",
@@ -81,12 +163,13 @@ def obtener_himalayas(keywords, excl_loc):
                         "empresa": job.get("companyName", ""),
                         "ubicacion": loc_str,
                         "url": job.get("guid") or job.get("applicationLink", ""),
-                        "descripcion": limpiar_html(job.get("description") or job.get("excerpt", ""))[:1300]
+                        "descripcion": limpiar_html(job.get("description") or job.get("excerpt", ""))[:1300],
                     })
-            time.sleep(0.5)
+            time.sleep(0.4)
         except Exception as e:
-            st.warning(f"Himalayas ({q}) aviso: {e}")
+            st.warning(f"Himalayas ({q}) notice: {e}")
     return ofertas
+
 
 def obtener_jobicy(keywords, excl_loc):
     ofertas = []
@@ -103,11 +186,12 @@ def obtener_jobicy(keywords, excl_loc):
                     "empresa": job.get("companyName", ""),
                     "ubicacion": loc,
                     "url": job.get("url", ""),
-                    "descripcion": limpiar_html(job.get("jobDescription", ""))[:1300]
+                    "descripcion": limpiar_html(job.get("jobDescription", ""))[:1300],
                 })
     except Exception as e:
-        st.warning(f"Jobicy aviso: {e}")
+        st.warning(f"Jobicy notice: {e}")
     return ofertas
+
 
 def obtener_rss(feeds, keywords, excl_loc):
     ofertas = []
@@ -121,13 +205,14 @@ def obtener_rss(feeds, keywords, excl_loc):
                         "fuente": nombre,
                         "titulo": titulo,
                         "empresa": entry.get("author", "See listing"),
-                        "ubicacion": "Remote (check eligibility)",
+                        "ubicacion": "Remote (check region)",
                         "url": entry.get("link", ""),
-                        "descripcion": limpiar_html(entry.get("summary", ""))[:1300]
+                        "descripcion": limpiar_html(entry.get("summary", ""))[:1300],
                     })
         except Exception as e:
-            st.warning(f"RSS {nombre} aviso: {e}")
+            st.warning(f"RSS {nombre} notice: {e}")
     return ofertas
+
 
 def obtener_indeed(keywords, excl_loc):
     ofertas = []
@@ -136,7 +221,8 @@ def obtener_indeed(keywords, excl_loc):
     except ImportError:
         st.info("Indeed skipped: `python-jobspy` is intended for local runs.")
         return []
-    for term in ["Customer Success Manager remote", "Delivery Manager remote", "Implementation Manager remote"]:
+    terminos = [f"{k} remote" for k in (keywords[:3] if keywords else ["project manager", "customer success"])]
+    for term in terminos:
         try:
             df = scrape_jobs(
                 site_name=["indeed"],
@@ -144,7 +230,7 @@ def obtener_indeed(keywords, excl_loc):
                 location="Argentina",
                 results_wanted=8,
                 hours_old=168,
-                country_indeed="Argentina"
+                country_indeed="Argentina",
             )
             for _, row in df.iterrows():
                 titulo = str(row.get("title", ""))
@@ -157,11 +243,12 @@ def obtener_indeed(keywords, excl_loc):
                         "empresa": str(row.get("company", "")),
                         "ubicacion": loc,
                         "url": url,
-                        "descripcion": limpiar_html(str(row.get("description", "")))[:1300]
+                        "descripcion": limpiar_html(str(row.get("description", "")))[:1300],
                     })
         except Exception as e:
-            st.warning(f"Indeed ({term}) aviso: {e}")
+            st.warning(f"Indeed ({term}) notice: {e}")
     return ofertas
+
 
 def evaluar_lote(client, perfil, lote):
     prompt = f"""
@@ -175,7 +262,7 @@ Return ONLY valid JSON (an array of objects, no markdown or extra text) matching
   {{
     "index": 0,
     "puntaje": 8,
-    "enfoque": "Delivery / Operations" ,
+    "enfoque": "Role track (e.g. Delivery / Customer Success)",
     "motivo": "Concise 1-2 sentence explanation of fit or why score is low.",
     "destacar": "2 concrete talking points to emphasize if applying"
   }}
@@ -198,32 +285,47 @@ JOBS TO EVALUATE:
             time.sleep(1.5)
     raise ultimo_error
 
-def a_texto(val):
-    if isinstance(val, list):
-        return " · ".join(str(x) for x in val)
-    return str(val or "")
 
 def construir_html(resultados):
     cards = ""
     for item in resultados:
         o, e = item["oferta"], item["eval"]
         p = int(e.get("puntaje", 0))
-        color = "#166534" if p >= 8 else "#1e40af"
+        es_top = p >= 9
+        color = "#15803d" if es_top else "#1e40af"
+        bg = "#f0fdf4" if es_top else "#ffffff"
+        badge = "<span style='background:#15803d;color:#fff;padding:3px 9px;border-radius:4px;font-size:12px;font-weight:700;margin-right:8px;'>⭐ TOP MATCH</span>" if es_top else ""
+        src = a_texto(o.get("fuente"))
+        src_url = SOURCE_URLS.get(src, "#")
         cards += f"""
-        <div style="border:1px solid #d1d5db;border-left:5px solid {color};padding:14px;margin-bottom:14px;border-radius:6px;font-family:Arial,sans-serif;">
-          <h3 style="margin:0;">[{p}/10] {html.escape(a_texto(o['titulo']))}</h3>
-          <p style="margin:6px 0;color:#374151;"><strong>Company:</strong> {html.escape(a_texto(o['empresa']))} · <strong>Source:</strong> {html.escape(a_texto(o['fuente']))} · <strong>Location:</strong> {html.escape(a_texto(o['ubicacion']))} · <strong>Track:</strong> {html.escape(a_texto(e.get('enfoque')))}</p>
+        <div style="background:{bg};border:1px solid #d1d5db;border-left:5px solid {color};padding:14px;margin-bottom:14px;border-radius:6px;font-family:Arial,sans-serif;">
+          <h3 style="margin:0;">{badge}[{p}/10] {html.escape(a_texto(o['titulo']))}</h3>
+          <p style="margin:6px 0;color:#374151;">
+            <strong>Company:</strong> {html.escape(a_texto(o['empresa']))} ·
+            <strong>Source:</strong> <a href="{html.escape(src_url)}" target="_blank">{html.escape(src)}</a> ·
+            <strong>Location:</strong> {html.escape(a_texto(o['ubicacion']))} ·
+            <strong>Track:</strong> {html.escape(a_texto(e.get('enfoque')))}
+          </p>
           <p style="margin:6px 0;"><strong>Analysis:</strong> {html.escape(a_texto(e.get('motivo')))}</p>
           <p style="margin:6px 0;"><strong>Highlights:</strong> {html.escape(a_texto(e.get('destacar')))}</p>
-          <a href="{html.escape(a_texto(o['url']))}" target="_blank">Open Job Listing &rarr;</a>
+          <a href="{html.escape(a_texto(o['url']))}" target="_blank" style="font-weight:600;color:#1d4ed8;">Open Job Listing &rarr;</a>
         </div>"""
     return f"<html><body style='max-width:850px;margin:24px auto;padding:0 16px;'><h2>AI Filtered Opportunities</h2>{cards}</body></html>"
 
-# ==================== INTERFAZ ====================
-st.title("🎯 AI Remote Opportunity Triage")
-st.caption("Bring Your Own Gemini API Key · Aggregates global remote job boards and scores them against your exact profile & constraints.")
 
+# ==================== CABECERA Y AUTOR ====================
+st.title("🎯 AI Remote Opportunity Triage")
+st.markdown(
+    "Built by **Sebastian Di Giuseppe, PMP®** · "
+    "[LinkedIn](https://www.linkedin.com/in/TU_USUARIO_LINKEDIN) · "
+    "[✉️ Send me a message](mailto:scanevaro87@gmail.com?subject=AI%20Opportunity%20Triage%20App) "
+    "(`scanevaro87@gmail.com`)"
+)
+st.caption("Bring Your Own Gemini API Key · Aggregates global remote job boards and scores them against your profile & wishes.")
+
+# ==================== SIDEBAR ====================
 with st.sidebar:
+    st.caption("◀ Click the arrow above anytime to collapse/expand this panel.")
     st.header("Setup")
     api_key = st.text_input("Gemini API Key (Free)", type="password", placeholder="Paste your AQ.Ab... or AIza... key")
     with st.expander("How to get a free Gemini Key (1 min)"):
@@ -231,37 +333,111 @@ with st.sidebar:
             "1. Open [Google AI Studio](https://aistudio.google.com/apikey) and sign in with Google.\n"
             "2. Accept the Terms of Service.\n"
             "3. Click **+ Create API key** → choose **Create API key in new project**.\n"
-            "4. Paste it above. *Your key stays in your active browser session only and is never stored.*"
+            "4. Paste it above. *Your key stays only in your active browser session and is never stored.*"
         )
 
-    st.subheader("Sources")
+    st.subheader("Job Sources")
     usar_remotive = st.checkbox("Remotive (Global)", value=True)
     usar_himalayas = st.checkbox("Himalayas (Global / LATAM)", value=True)
     usar_jobicy = st.checkbox("Jobicy (Global)", value=True)
     usar_wwr = st.checkbox("We Work Remotely (RSS)", value=True)
     usar_rjlat = st.checkbox("RemoteJobs.lat (LATAM USD)", value=True)
-    usar_indeed = st.checkbox("Indeed Argentina (Local runs only)", value=False)
+    usar_indeed = st.checkbox("Indeed (Local runs only)", value=False)
+
+    with st.expander("Cross-check Source Websites"):
+        st.markdown(
+            "- [Remotive](https://remotive.com)\n"
+            "- [Himalayas](https://himalayas.app/jobs)\n"
+            "- [Jobicy](https://jobicy.com)\n"
+            "- [We Work Remotely](https://weworkremotely.com)\n"
+            "- [RemoteJobs.lat](https://remotejobs.lat)\n"
+            "- [Indeed](https://ar.indeed.com)"
+        )
 
     max_ofertas = st.slider("Max listings to score per run", 9, 45, 21, step=3)
     puntaje_min = st.slider("Minimum fit score", 1, 9, 6)
 
-col1, col2 = st.columns(2)
-with col1:
-    keywords_str = st.text_input(
-        "Target Job Title Keywords (comma-separated)",
-        value="project manager, delivery manager, program manager, operations, implementation, onboarding, customer success, account manager, product ops"
-    )
-with col2:
-    excl_loc_str = st.text_input(
-        "Exclude Locations / Terms (comma-separated)",
-        value="us only, usa only, united states only, uk only, canada only, eu only, onsite, hybrid"
+# ==================== PANEL COLAPSABLE DE PERFIL ====================
+with st.expander(
+    "📝 Your Profile, Resume Upload & Search Filters (click to expand / collapse)",
+    expanded=not st.session_state["search_done"],
+):
+    c_up, c_ex = st.columns([2, 1])
+    with c_up:
+        archivo_cv = st.file_uploader(
+            "Optional: Upload your Resume / Profile (.pdf, .txt, .md) to auto-fill below",
+            type=["pdf", "txt", "md"],
+        )
+    with c_ex:
+        st.write("")
+        st.write("")
+        if st.button("✨ Load Sample Example", use_container_width=True):
+            st.session_state["keywords_input"] = EJEMPLO_KEYWORDS
+            st.session_state["perfil_input"] = EJEMPLO_PERFIL
+            st.rerun()
+
+    if archivo_cv is not None:
+        b1, b2 = st.columns(2)
+        with b1:
+            if st.button("🤖 Extract & Auto-Fill with Gemini AI", use_container_width=True):
+                if not api_key.strip():
+                    st.warning("Enter your Gemini API Key in the left sidebar first (or click 'Load Raw Text').")
+                else:
+                    with st.spinner("Reading file and structuring profile..."):
+                        try:
+                            raw_txt = extraer_texto_archivo(archivo_cv)
+                            if not raw_txt.strip():
+                                st.warning("No selectable text found in PDF (it may be an image scan). Please paste text manually.")
+                            else:
+                                client_tmp = genai.Client(api_key=api_key.strip(), http_options=types.HttpOptions(timeout=30_000))
+                                parsed = extraer_perfil_con_ia(client_tmp, raw_txt)
+                                st.session_state["keywords_input"] = parsed.get("keywords", "")
+                                st.session_state["perfil_input"] = parsed.get("profile_summary", raw_txt[:3000])
+                                st.success("Profile and keywords extracted! Review below and run your search.")
+                                st.rerun()
+                        except Exception as e:
+                            st.error(f"Could not process file: {e}")
+        with b2:
+            if st.button("📄 Load Raw Text from File (No AI)", use_container_width=True):
+                try:
+                    raw_txt = extraer_texto_archivo(archivo_cv)
+                    if not raw_txt.strip():
+                        st.warning("No selectable text found in this PDF.")
+                    else:
+                        st.session_state["perfil_input"] = raw_txt[:4000]
+                        st.rerun()
+                except Exception as e:
+                    st.error(f"Error reading file: {e}")
+
+    col1, col2 = st.columns(2)
+    with col1:
+        keywords_str = st.text_input(
+            "Target Job Title Keywords (comma-separated)",
+            key="keywords_input",
+            placeholder="e.g., project manager, delivery manager, customer success, operations",
+        )
+    with col2:
+        excl_loc_str = st.text_input(
+            "Exclude Locations / Terms (comma-separated)",
+            key="excl_loc_input",
+            placeholder="e.g., us only, uk only, onsite, hybrid",
+        )
+
+    perfil_txt = st.text_area(
+        "Your Profile, Experience, Languages & Wishes / Hard Rules",
+        key="perfil_input",
+        height=180,
+        placeholder="Example:\n- 6+ years in B2B SaaS Implementation & Account Management\n- Fluent English & Spanish\n- Must be 100% remote compatible with LATAM / EST\n- Reject roles requiring US work authorization or relocation",
     )
 
-perfil_txt = st.text_area("Your Profile, Skills & Hard Rules (Wishes)", value=PERFIL_BASE_EJEMPLO, height=185)
+    buscar_click = st.button("🚀 Search & Evaluate Opportunities", type="primary")
 
-if st.button("🚀 Search & Evaluate Opportunities", type="primary"):
+# ==================== EJECUCIÓN DE BÚSQUEDA ====================
+if buscar_click:
     if not api_key.strip():
         st.error("Please enter your free Gemini API Key in the left sidebar first.")
+    elif not perfil_txt.strip():
+        st.warning("Please enter your profile/preferences (or upload a resume / load the sample example) first.")
     else:
         keywords = [k.strip().lower() for k in keywords_str.split(",") if k.strip()]
         excl_loc = [e.strip().lower() for e in excl_loc_str.split(",") if e.strip()]
@@ -299,11 +475,13 @@ if st.button("🚀 Search & Evaluate Opportunities", type="primary"):
                 if o["url"] and o["url"] not in vistas:
                     vistas.add(o["url"])
                     unicas.append(o)
-            status.update(label=f"Found {len(unicas)} unique matching titles!", state="complete")
+            status.update(label=f"Found {len(unicas)} unique listings!", state="complete")
 
         a_evaluar = unicas[:max_ofertas]
         if not a_evaluar:
-            st.info("No listings matched your title/location pre-filter. Try broadening keywords.")
+            st.session_state["resultados"] = []
+            st.session_state["search_done"] = True
+            st.rerun()
         else:
             client = genai.Client(api_key=api_key.strip(), http_options=types.HttpOptions(timeout=30_000))
             aprobadas = []
@@ -331,25 +509,44 @@ if st.button("🚀 Search & Evaluate Opportunities", type="primary"):
             aprobadas.sort(key=lambda x: int(x["eval"].get("puntaje", 0)), reverse=True)
             st.session_state["resultados"] = aprobadas
             st.session_state["html_report"] = construir_html(aprobadas)
+            st.session_state["search_done"] = True
+            st.rerun()
 
+# ==================== RESULTADOS ====================
 if "resultados" in st.session_state:
     res = st.session_state["resultados"]
-    st.subheader(f"Top Matches ({len(res)})")
+    top_count = sum(1 for item in res if int(item["eval"].get("puntaje", 0)) >= 9)
+    sub = f"Top Matches (9-10): {top_count} · Total Matches: {len(res)}" if top_count else f"Total Matches: {len(res)}"
+    st.subheader(f"Results — {sub}")
+
     if not res:
-        st.info("No listings met your minimum score threshold. Try lowering the minimum score slider.")
+        st.info("No listings matched your filters and score threshold. Expand the top bar above to adjust keywords or lower the minimum score.")
     else:
         st.download_button(
             "⬇️ Download HTML Briefing",
             data=st.session_state["html_report"],
             file_name="oportunidades_hoy.html",
-            mime="text/html"
+            mime="text/html",
         )
         for item in res:
             o, e = item["oferta"], item["eval"]
             p = int(e.get("puntaje", 0))
+            src = a_texto(o.get("fuente"))
+            src_url = SOURCE_URLS.get(src, "#")
+
             with st.container(border=True):
-                st.markdown(f"### [{p}/10] {o['titulo']}")
-                st.caption(f"**Company:** {o['empresa']} | **Source:** {o['fuente']} | **Location:** {o['ubicacion']} | **Track:** {a_texto(e.get('enfoque'))}")
+                if p >= 9:
+                    st.success(f"⭐ TOP MATCH ({p}/10) — Exceptional alignment with your core profile and constraints.")
+                    st.markdown(f"### ⭐ TOP MATCH · [{p}/10] {o['titulo']}")
+                else:
+                    st.markdown(f"### [{p}/10] {o['titulo']}")
+
+                st.markdown(
+                    f"**Company:** {o['empresa']} · "
+                    f"**Source:** [{src}]({src_url}) · "
+                    f"**Location:** {o['ubicacion']} · "
+                    f"**Track:** {a_texto(e.get('enfoque'))}"
+                )
                 st.write(f"**Fit Analysis:** {a_texto(e.get('motivo'))}")
                 st.write(f"**Key Talking Points:** {a_texto(e.get('destacar'))}")
                 st.link_button("Open Job Listing →", o["url"])
