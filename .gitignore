@@ -1,0 +1,7 @@
+.env
+perfil.txt
+vistos.txt
+oportunidades_hoy.html
+__pycache__/
+*.pyc
+.venv/
