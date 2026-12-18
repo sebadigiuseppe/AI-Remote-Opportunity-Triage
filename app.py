@@ -317,7 +317,7 @@ def construir_html(resultados):
 st.title("🎯 AI Remote Opportunity Triage")
 st.markdown(
     "Built by **Sebastian Di Giuseppe, PMP®** · "
-    "[LinkedIn](https://www.linkedin.com/in/TU_USUARIO_LINKEDIN) · "
+    "[LinkedIn](https://www.linkedin.com/in/sebadigiuseppe/) · "
     "[✉️ Send me a message](mailto:scanevaro87@gmail.com?subject=AI%20Opportunity%20Triage%20App) "
     "(`scanevaro87@gmail.com`)"
 )
