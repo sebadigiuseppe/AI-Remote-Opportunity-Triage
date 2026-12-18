@@ -16,7 +16,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Hace siempre visible el botón nativo de colapsar/expandir el menú izquierdo
 st.markdown(
     """
     <style>
@@ -46,18 +45,17 @@ SOURCE_URLS = {
     "Indeed": "https://ar.indeed.com",
 }
 
-EJEMPLO_KEYWORDS = "project manager, delivery manager, operations, implementation, onboarding, customer success, product ops"
-EJEMPLO_PERFIL = """Role & Experience:
-Senior Technical Delivery / Operations / Customer Success Manager with 8+ years leading remote software teams and enterprise client rollouts.
-Languages: Fluent English and Spanish.
+EJEMPLO_KEYWORDS = "software developer, ai engineer, marketing manager, product manager, customer success, data analyst, project manager"
+EJEMPLO_PERFIL = """Sample Profile (edit to match your own background):
+- Target Roles: Software Developer (Full-Stack / Python / React), AI Engineer, Digital Marketing Manager, Product Manager, Data Analyst, or Customer Success.
+- Experience: 5+ years working remotely with distributed international teams.
+- Languages: Fluent English (plus Spanish).
 
 Preferences & Hard Rules:
-1. Must be 100% remote and open to my region / time zone (e.g., LATAM / Worldwide / Americas).
-2. Score <= 2 if US work authorization, physical relocation, or a 3rd language is required.
-3. Score <= 2 if a university degree is strictly mandatory with no equivalent experience path.
-4. Prioritize (score 7-10) Delivery Management, Implementation, Operations, or Technical Customer Success."""
+1. Must be 100% remote and open to my region / time zone (e.g., Worldwide, Americas, or LATAM).
+2. Score <= 2 if US-only work authorization, physical relocation, or an unlisted 3rd language is required.
+3. Prioritize roles with clear skill overlap and remote flexibility (score 7-10)."""
 
-# Inicializar estado de sesión
 for clave, valor_default in {
     "keywords_input": "",
     "excl_loc_input": "us only, usa only, united states only, uk only, canada only, onsite, hybrid",
@@ -93,7 +91,7 @@ def extraer_perfil_con_ia(client, texto_cv):
 Extract a structured job-search profile from this resume/document.
 Return ONLY valid JSON with two string fields:
 {{
-  "keywords": "comma-separated target job title keywords (5 to 8 concise role keywords in English, e.g. project manager, delivery manager, customer success)",
+  "keywords": "comma-separated target job title keywords (5 to 8 concise role keywords in English, e.g. software developer, marketing manager, ai engineer)",
   "profile_summary": "concise summary of experience, skills, languages, and suggested remote filtering rules based on the resume"
 }}
 
@@ -147,7 +145,7 @@ def obtener_remotive(keywords, excl_loc):
 
 def obtener_himalayas(keywords, excl_loc):
     ofertas = []
-    queries = keywords[:4] if keywords else ["remote", "manager", "operations"]
+    queries = keywords[:4] if keywords else ["remote", "software", "marketing", "manager"]
     for q in queries:
         try:
             r = requests.get(f"https://himalayas.app/jobs/api/search?q={requests.utils.quote(q)}&limit=20", timeout=20)
@@ -221,7 +219,7 @@ def obtener_indeed(keywords, excl_loc):
     except ImportError:
         st.info("Indeed skipped: `python-jobspy` is intended for local runs.")
         return []
-    terminos = [f"{k} remote" for k in (keywords[:3] if keywords else ["project manager", "customer success"])]
+    terminos = [f"{k} remote" for k in (keywords[:3] if keywords else ["software developer", "marketing manager"])]
     for term in terminos:
         try:
             df = scrape_jobs(
@@ -262,7 +260,7 @@ Return ONLY valid JSON (an array of objects, no markdown or extra text) matching
   {{
     "index": 0,
     "puntaje": 8,
-    "enfoque": "Role track (e.g. Delivery / Customer Success)",
+    "enfoque": "Role track (e.g. Engineering / Marketing / Delivery)",
     "motivo": "Concise 1-2 sentence explanation of fit or why score is low.",
     "destacar": "2 concrete talking points to emphasize if applying"
   }}
@@ -313,19 +311,12 @@ def construir_html(resultados):
     return f"<html><body style='max-width:850px;margin:24px auto;padding:0 16px;'><h2>AI Filtered Opportunities</h2>{cards}</body></html>"
 
 
-# ==================== CABECERA Y AUTOR ====================
+# ==================== CABECERA ====================
 st.title("🎯 AI Remote Opportunity Triage")
-st.markdown(
-    "Built by **Sebastian Di Giuseppe, PMP®** · "
-    "[LinkedIn](https://www.linkedin.com/in/sebadigiuseppe/) · "
-    "[✉️ Send me a message](mailto:scanevaro87@gmail.com?subject=AI%20Opportunity%20Triage%20App) "
-    "(`scanevaro87@gmail.com`)"
-)
 st.caption("Bring Your Own Gemini API Key · Aggregates global remote job boards and scores them against your profile & wishes.")
 
 # ==================== SIDEBAR ====================
 with st.sidebar:
-    st.caption("◀ Click the arrow above anytime to collapse/expand this panel.")
     st.header("Setup")
     api_key = st.text_input("Gemini API Key (Free)", type="password", placeholder="Paste your AQ.Ab... or AIza... key")
     with st.expander("How to get a free Gemini Key (1 min)"):
@@ -336,26 +327,35 @@ with st.sidebar:
             "4. Paste it above. *Your key stays only in your active browser session and is never stored.*"
         )
 
-    st.subheader("Job Sources")
-    usar_remotive = st.checkbox("Remotive (Global)", value=True)
-    usar_himalayas = st.checkbox("Himalayas (Global / LATAM)", value=True)
-    usar_jobicy = st.checkbox("Jobicy (Global)", value=True)
-    usar_wwr = st.checkbox("We Work Remotely (RSS)", value=True)
-    usar_rjlat = st.checkbox("RemoteJobs.lat (LATAM USD)", value=True)
-    usar_indeed = st.checkbox("Indeed (Local runs only)", value=False)
+    st.subheader(
+        "Job Sources",
+        help="Select which remote job boards to query. Click the 🌐 icon next to any board to open its homepage and cross-check listings directly."
+    )
+    usar_remotive = st.checkbox("Remotive (Global) [🌐](https://remotive.com)", value=True)
+    usar_himalayas = st.checkbox("Himalayas (Global / LATAM) [🌐](https://himalayas.app/jobs)", value=True)
+    usar_jobicy = st.checkbox("Jobicy (Global) [🌐](https://jobicy.com)", value=True)
+    usar_wwr = st.checkbox("We Work Remotely (RSS) [🌐](https://weworkremotely.com)", value=True)
+    usar_rjlat = st.checkbox("RemoteJobs.lat (LATAM USD) [🌐](https://remotejobs.lat)", value=True)
+    usar_indeed = st.checkbox("Indeed (Local runs only) [🌐](https://ar.indeed.com)", value=False)
 
-    with st.expander("Cross-check Source Websites"):
-        st.markdown(
-            "- [Remotive](https://remotive.com)\n"
-            "- [Himalayas](https://himalayas.app/jobs)\n"
-            "- [Jobicy](https://jobicy.com)\n"
-            "- [We Work Remotely](https://weworkremotely.com)\n"
-            "- [RemoteJobs.lat](https://remotejobs.lat)\n"
-            "- [Indeed](https://ar.indeed.com)"
-        )
+    max_ofertas = st.slider(
+        "Max listings to score per run",
+        9, 45, 21, step=3,
+        help="Controls how many pre-filtered openings are sent to Gemini AI per search. Lower numbers run faster and conserve your free API quota."
+    )
+    puntaje_min = st.slider(
+        "Minimum fit score",
+        1, 9, 6,
+        help="Only displays jobs rated at or above this score (1–10). Scores of 9–10 are highlighted as TOP MATCH."
+    )
 
-    max_ofertas = st.slider("Max listings to score per run", 9, 45, 21, step=3)
-    puntaje_min = st.slider("Minimum fit score", 1, 9, 6)
+    st.divider()
+    st.markdown(
+        "**Built by Sebastian Di Giuseppe, PMP®**\n\n"
+        "[LinkedIn](https://www.linkedin.com/in/sebadigiuseppe/) · "
+        "[✉️ Send me a message](mailto:scanevaro87@gmail.com?subject=AI%20Opportunity%20Triage%20App)\n\n"
+        "`scanevaro87@gmail.com`"
+    )
 
 # ==================== PANEL COLAPSABLE DE PERFIL ====================
 with st.expander(
@@ -414,7 +414,7 @@ with st.expander(
         keywords_str = st.text_input(
             "Target Job Title Keywords (comma-separated)",
             key="keywords_input",
-            placeholder="e.g., project manager, delivery manager, customer success, operations",
+            placeholder="e.g., software developer, ai engineer, marketing manager, product manager",
         )
     with col2:
         excl_loc_str = st.text_input(
@@ -427,7 +427,7 @@ with st.expander(
         "Your Profile, Experience, Languages & Wishes / Hard Rules",
         key="perfil_input",
         height=180,
-        placeholder="Example:\n- 6+ years in B2B SaaS Implementation & Account Management\n- Fluent English & Spanish\n- Must be 100% remote compatible with LATAM / EST\n- Reject roles requiring US work authorization or relocation",
+        placeholder="Example:\n- 5+ years as a Full-Stack Developer / Marketing Manager / AI Engineer\n- Fluent English & Spanish\n- Must be 100% remote compatible with LATAM / EST\n- Reject roles requiring US work authorization or relocation",
     )
 
     buscar_click = st.button("🚀 Search & Evaluate Opportunities", type="primary")
