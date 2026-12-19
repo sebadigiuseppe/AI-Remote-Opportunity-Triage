@@ -16,9 +16,22 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+# Tipografía Space Grotesk (títulos) + DM Sans (cuerpo) sin afectar íconos nativos de Streamlit
 st.markdown(
     """
     <style>
+      @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap');
+
+      html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"] {
+        font-family: 'DM Sans', sans-serif;
+      }
+      h1, h2, h3, [data-testid="stHeading"] * {
+        font-family: 'Space Grotesk', sans-serif !important;
+        letter-spacing: -0.02em;
+      }
+      p, li, input, textarea, select, [data-testid="stWidgetLabel"] p {
+        font-family: 'DM Sans', sans-serif;
+      }
       [data-testid="stSidebarCollapseButton"] {
         opacity: 1 !important;
         visibility: visible !important;
@@ -42,31 +55,146 @@ SOURCE_URLS = {
     "We Work Remotely (Mgmt)": "https://weworkremotely.com",
     "We Work Remotely (Product)": "https://weworkremotely.com",
     "RemoteJobs.lat": "https://remotejobs.lat",
+    "Working Nomads": "https://www.workingnomads.com/jobs",
+    "The Muse": "https://www.themuse.com/search",
+    "Arbeitnow": "https://www.arbeitnow.com",
     "Indeed": "https://ar.indeed.com",
 }
 
-EJEMPLO_KEYWORDS = "software developer, ai engineer, marketing manager, product manager, customer success, data analyst, project manager"
+PRESETS = [
+    {
+        "id": "dev",
+        "label_en": "💻 Software Developer (Full-Stack / Python / JS)",
+        "label_es": "💻 Software Developer (Full-Stack / Python / JS)",
+        "keywords": "software developer, software engineer, full stack, backend, frontend, python, react, typescript",
+        "en": """Sample Profile: Full-Stack Software Developer
+- Experience: 5+ years building web applications and APIs with Python, TypeScript/React, Node.js, and SQL.
+- Languages: Fluent English and Spanish.
 
-EJEMPLO_PERFIL = {
-    "en": """Sample Profile (edit to match your own background):
-- Target Roles: Software Developer (Full-Stack / Python / React), AI Engineer, Digital Marketing Manager, Product Manager, Data Analyst, or Customer Success.
-- Experience: 5+ years working remotely with distributed international teams.
-- Languages: Fluent English (plus Spanish).
-
-Preferences & Hard Rules:
-1. Must be 100% remote and open to my region / time zone (e.g., Worldwide, Americas, or LATAM).
-2. Score <= 2 if US-only work authorization, physical relocation, or an unlisted 3rd language is required.
-3. Prioritize roles with clear skill overlap and remote flexibility (score 7-10).""",
-    "es": """Perfil de Ejemplo (editalo con tu experiencia real):
-- Áreas objetivo: Software Developer (Full-Stack / Python / React), AI Engineer, Marketing Manager, Product Manager, Data Analyst o Customer Success.
-- Experiencia: +5 años trabajando remoto con equipos internacionales.
+Preferences & Rules:
+1. Must be 100% remote and open to my region / time zone (Worldwide, Americas, or LATAM).
+2. Score <= 2 if US work authorization, physical relocation, or a 3rd language is required.
+3. Prioritize modern engineering teams with strong remote culture (score 7-10).""",
+        "es": """Perfil de Ejemplo: Desarrollador de Software Full-Stack
+- Experiencia: +5 años construyendo aplicaciones web y APIs con Python, TypeScript/React, Node.js y SQL.
 - Idiomas: Español nativo e Inglés fluido.
 
 Preferencias y Reglas:
-1. Debe ser 100% remoto y compatible con mi región / huso horario (LATAM, Americas o Worldwide).
-2. Descartar (puntaje <= 2) si exige permiso de trabajo exclusivo en EE.UU., relocalización física o un 3er idioma que no hablo.
-3. Priorizar puestos con fuerte coincidencia técnica y crecimiento (puntaje 7-10)."""
-}
+1. Debe ser 100% remoto y compatible con LATAM, Americas o Worldwide.
+2. Descartar (puntaje <= 2) si exige visa/residencia en EE.UU., relocalización o un 3er idioma.
+3. Priorizar equipos de ingeniería modernos con cultura remota consolidada (puntaje 7-10)."""
+    },
+    {
+        "id": "ai",
+        "label_en": "🤖 AI Engineer & Automation",
+        "label_es": "🤖 AI Engineer y Automatización",
+        "keywords": "ai engineer, machine learning, llm, generative ai, automation, mlops, python",
+        "en": """Sample Profile: AI Engineer / LLM Workflow Builder
+- Experience: 3+ years building LLM integrations, RAG pipelines, AI agents, prompt evals, and Python/API automations.
+- Languages: Fluent English.
+
+Preferences & Rules:
+1. Must be 100% remote (Worldwide / Americas / LATAM).
+2. Score <= 2 if strict onsite presence, US clearance, or PhD-only research is mandatory.
+3. Prioritize applied AI engineering, agentic workflows, and LLM product roles (score 7-10).""",
+        "es": """Perfil de Ejemplo: AI Engineer / Automatización con LLMs
+- Experiencia: +3 años integrando APIs de LLMs, pipelines RAG, agentes de IA, evaluaciones y automatizaciones en Python.
+- Idiomas: Inglés fluido y Español nativo.
+
+Preferencias y Reglas:
+1. Debe ser 100% remoto (Worldwide / Americas / LATAM).
+2. Descartar (puntaje <= 2) si exige trabajo presencial, permiso de seguridad de EE.UU. o doctorado obligatorio.
+3. Priorizar IA aplicada, flujos con agentes y desarrollo de producto con LLMs (puntaje 7-10)."""
+    },
+    {
+        "id": "mkt",
+        "label_en": "📣 Digital Marketing & Growth Manager",
+        "label_es": "📣 Marketing Digital y Growth Manager",
+        "keywords": "marketing manager, growth, digital marketing, performance marketing, content, seo, demand generation",
+        "en": """Sample Profile: Digital Marketing & Growth Manager
+- Experience: 5+ years managing B2B/SaaS acquisition, paid media, SEO/content strategy, lifecycle email, and funnel analytics.
+- Languages: Bilingual English and Spanish.
+
+Preferences & Rules:
+1. 100% remote eligible from LATAM / Americas / Worldwide.
+2. Score <= 2 if US residency or a 3rd language is mandatory.
+3. Prioritize SaaS growth, demand gen, and international marketing leadership roles (score 7-10).""",
+        "es": """Perfil de Ejemplo: Marketing Digital y Growth Manager
+- Experiencia: +5 años liderando adquisición B2B/SaaS, pauta digital, SEO/contenido, email lifecycle y analítica de embudos.
+- Idiomas: Español e Inglés fluido.
+
+Preferencias y Reglas:
+1. 100% remoto compatible con LATAM / Americas / Worldwide.
+2. Descartar (puntaje <= 2) si exige residencia en EE.UU. o un 3er idioma.
+3. Priorizar roles de Growth SaaS, generación de demanda y marketing digital internacional (puntaje 7-10)."""
+    },
+    {
+        "id": "pm",
+        "label_en": "🚀 Product / Project / Delivery Manager",
+        "label_es": "🚀 Product / Project / Delivery Manager",
+        "keywords": "product manager, project manager, delivery manager, program manager, operations manager, product ops",
+        "en": """Sample Profile: Delivery / Project / Product Manager
+- Experience: 7+ years leading cross-functional software teams, roadmaps, enterprise stakeholders, and Agile/hybrid delivery.
+- Languages: Fluent English and Spanish.
+
+Preferences & Rules:
+1. Must be 100% remote compatible with Americas / LATAM / Worldwide.
+2. Score <= 2 if US work authorization or onsite/hybrid is required.
+3. Prioritize outcome-driven Delivery, Operations, Product Ops, or Product Management roles (score 7-10).""",
+        "es": """Perfil de Ejemplo: Delivery / Project / Product Manager
+- Experiencia: +7 años liderando equipos multidisciplinarios de software, roadmaps, stakeholders y entrega ágil/híbrida.
+- Idiomas: Inglés fluido y Español nativo.
+
+Preferencias y Reglas:
+1. Debe ser 100% remoto compatible con Americas / LATAM / Worldwide.
+2. Descartar (puntaje <= 2) si exige visa de EE.UU. o presencialidad/híbrido.
+3. Priorizar roles de Delivery, Operaciones, Product Ops o Product Management orientados a resultados (puntaje 7-10)."""
+    },
+    {
+        "id": "cs",
+        "label_en": "🤝 Customer Success & Implementation",
+        "label_es": "🤝 Customer Success e Implementación",
+        "keywords": "customer success, implementation, onboarding, technical account manager, client operations, support lead",
+        "en": """Sample Profile: Technical Customer Success & Implementation Manager
+- Experience: 5+ years guiding B2B SaaS clients through onboarding, technical rollouts, executive reviews, and renewals.
+- Languages: Fluent English and Spanish.
+
+Preferences & Rules:
+1. Must be 100% remote compatible with US/Americas time zones.
+2. Score <= 2 if US-only residency or a 3rd language is required.
+3. Prioritize client-facing SaaS Implementation, Onboarding, and Technical CSM roles (score 7-10).""",
+        "es": """Perfil de Ejemplo: Customer Success Manager e Implementación
+- Experiencia: +5 años guiando clientes SaaS B2B en onboarding, puestas en producción, reportes ejecutivos y renovaciones.
+- Idiomas: Inglés fluido y Español nativo.
+
+Preferencias y Reglas:
+1. Debe ser 100% remoto compatible con huso horario de América / EE.UU.
+2. Descartar (puntaje <= 2) si exige residencia exclusiva en EE.UU. o un 3er idioma.
+3. Priorizar Implementation, Onboarding y Technical Customer Success en SaaS (puntaje 7-10)."""
+    },
+    {
+        "id": "data",
+        "label_en": "📊 Data Analyst / Business Intelligence",
+        "label_es": "📊 Data Analyst / Business Intelligence",
+        "keywords": "data analyst, business intelligence, analytics, sql, data engineer, bi analyst",
+        "en": """Sample Profile: Data Analyst & BI Specialist
+- Experience: 4+ years building SQL pipelines, executive dashboards (Power BI / Looker / Tableau), and Python data analysis.
+- Languages: Fluent English and Spanish.
+
+Preferences & Rules:
+1. 100% remote eligible from LATAM / Americas / Worldwide.
+2. Score <= 2 if relocation or US work visa is required.
+3. Prioritize analytics, BI, and product/revenue data roles (score 7-10).""",
+        "es": """Perfil de Ejemplo: Analista de Datos y BI
+- Experiencia: +4 años creando consultas SQL, tableros ejecutivos (Power BI / Looker / Tableau) y análisis en Python.
+- Idiomas: Inglés fluido y Español nativo.
+
+Preferencias y Reglas:
+1. 100% remoto compatible con LATAM / Americas / Worldwide.
+2. Descartar (puntaje <= 2) si exige relocalización o visa de trabajo en EE.UU.
+3. Priorizar roles de Analytics, BI y datos de producto/negocio (puntaje 7-10)."""
+    },
+]
 
 TEXTS = {
     "en": {
@@ -84,6 +212,7 @@ TEXTS = {
         ),
         "sources_hdr": "Job Sources",
         "sources_help": "Select which remote job boards to query. Click the 🌐 icon next to any board to open its homepage and cross-check listings directly.",
+        "extra_sources": "Additional sources (off by default):",
         "src_indeed": "Indeed (Local runs only)",
         "max_label": "Max listings to score per run",
         "max_help": "Controls how many pre-filtered openings are sent to Gemini AI per search. Lower numbers run faster and conserve your free API quota.",
@@ -93,7 +222,8 @@ TEXTS = {
         "send_msg": "✉️ Send me a message",
         "expander_title": "📝 Your Profile, Resume Upload & Search Filters (click to expand / collapse)",
         "upload_label": "Optional: Upload your Resume / Profile (.pdf, .txt, .md) to auto-fill below",
-        "btn_sample": "✨ Load Sample Example",
+        "btn_sample": "✨ Load Sample Profile",
+        "sample_hint": "Pick a quick template to test the search without entering personal details:",
         "btn_ai_extract": "🤖 Extract & Auto-Fill with Gemini AI",
         "btn_raw_extract": "📄 Load Raw Text from File (No AI)",
         "warn_no_key_extract": "Enter your Gemini API Key in the left sidebar first (or click 'Load Raw Text').",
@@ -108,7 +238,7 @@ TEXTS = {
         "prof_ph": "Example:\n- 5+ years as a Full-Stack Developer / Marketing Manager / AI Engineer\n- Fluent English & Spanish\n- Must be 100% remote compatible with LATAM / EST\n- Reject roles requiring US work authorization or relocation",
         "btn_search": "🚀 Search & Evaluate Opportunities",
         "err_no_key": "Please enter your free Gemini API Key in the left sidebar first.",
-        "warn_no_prof": "Please enter your profile/preferences (or upload a resume / load the sample example) first.",
+        "warn_no_prof": "Please enter your profile/preferences (or upload a resume / load a sample profile) first.",
         "status_collecting": "Collecting live remote listings...",
         "status_done": "unique listings found!",
         "prog_start": "Evaluating batches with Gemini AI...",
@@ -141,6 +271,7 @@ TEXTS = {
         ),
         "sources_hdr": "Fuentes de Empleo",
         "sources_help": "Elegí qué portales consultar. Hacé click en el ícono 🌐 al lado de cada portal para abrir su web y verificar ofertas directamente.",
+        "extra_sources": "Fuentes adicionales (desactivadas por defecto):",
         "src_indeed": "Indeed (Solo ejecución local)",
         "max_label": "Máximo de ofertas a evaluar",
         "max_help": "Controla cuántas vacantes pre-filtradas se envían a Gemini por búsqueda. Números menores corren más rápido y cuidan tu cuota gratuita.",
@@ -151,6 +282,7 @@ TEXTS = {
         "expander_title": "📝 Tu Perfil, Subida de CV y Filtros de Búsqueda (click para expandir / colapsar)",
         "upload_label": "Opcional: Subí tu CV / Perfil (.pdf, .txt, .md) para completar automáticamente abajo",
         "btn_sample": "✨ Cargar Ejemplo",
+        "sample_hint": "Elegí un perfil rápido para probar la búsqueda sin exponer tus datos reales:",
         "btn_ai_extract": "🤖 Extraer y Autocompletar con IA",
         "btn_raw_extract": "📄 Cargar Texto Crudo (Sin IA)",
         "warn_no_key_extract": "Pegá primero tu Gemini API Key en el menú izquierdo (o tocá 'Cargar Texto Crudo').",
@@ -165,7 +297,7 @@ TEXTS = {
         "prof_ph": "Ejemplo:\n- +5 años como Software Developer / Marketing Manager / AI Engineer\n- Español nativo e Inglés fluido\n- Debe ser 100% remoto compatible con LATAM / huso horario de América\n- Descartar si exige visa de EE.UU. o relocalización",
         "btn_search": "🚀 Buscar y Evaluar Oportunidades",
         "err_no_key": "Ingresá primero tu Gemini API Key gratuita en el menú izquierdo.",
-        "warn_no_prof": "Completá tu perfil/preferencias (o subí un CV / cargá el ejemplo) antes de buscar.",
+        "warn_no_prof": "Completá tu perfil/preferencias (o subí un CV / cargá un ejemplo) antes de buscar.",
         "status_collecting": "Recolectando ofertas remotas en vivo...",
         "status_done": "ofertas únicas encontradas!",
         "prog_start": "Evaluando lotes con Gemini IA...",
@@ -185,7 +317,6 @@ TEXTS = {
     }
 }
 
-# Inicializar idioma desde query param (?lang=es / ?lang=en) o default inglés
 if "lang" not in st.session_state:
     qp_lang = st.query_params.get("lang", "en")
     st.session_state["lang"] = qp_lang if qp_lang in ("en", "es") else "en"
@@ -328,6 +459,75 @@ def obtener_jobicy(keywords, excl_loc):
     return ofertas
 
 
+def obtener_working_nomads(keywords, excl_loc):
+    ofertas = []
+    try:
+        r = requests.get("https://www.workingnomads.com/api/exposed_jobs/", timeout=20)
+        r.raise_for_status()
+        for job in r.json()[:120]:
+            titulo = job.get("title", "")
+            loc = job.get("location", "Remote")
+            if prefiltrar(titulo, loc, keywords, excl_loc):
+                ofertas.append({
+                    "fuente": "Working Nomads",
+                    "titulo": titulo,
+                    "empresa": job.get("company_name", ""),
+                    "ubicacion": loc,
+                    "url": job.get("url", ""),
+                    "descripcion": limpiar_html(job.get("description", ""))[:1300],
+                })
+    except Exception as e:
+        st.warning(f"Working Nomads: {e}")
+    return ofertas
+
+
+def obtener_themuse(keywords, excl_loc):
+    ofertas = []
+    try:
+        r = requests.get("https://www.themuse.com/api/public/jobs?location=Flexible%20%2F%20Remote&page=1", timeout=20)
+        r.raise_for_status()
+        for job in r.json().get("results", []):
+            titulo = job.get("name", "")
+            locs = [l.get("name", "") for l in (job.get("locations") or []) if l.get("name")]
+            loc = ", ".join(locs) if locs else "Flexible / Remote"
+            if prefiltrar(titulo, loc, keywords, excl_loc):
+                ofertas.append({
+                    "fuente": "The Muse",
+                    "titulo": titulo,
+                    "empresa": (job.get("company") or {}).get("name", ""),
+                    "ubicacion": loc,
+                    "url": (job.get("refs") or {}).get("landing_page", ""),
+                    "descripcion": limpiar_html(job.get("contents", ""))[:1300],
+                })
+    except Exception as e:
+        st.warning(f"The Muse: {e}")
+    return ofertas
+
+
+def obtener_arbeitnow(keywords, excl_loc):
+    ofertas = []
+    try:
+        r = requests.get("https://www.arbeitnow.com/api/job-board-api", timeout=20)
+        r.raise_for_status()
+        for job in r.json().get("data", []):
+            if not job.get("remote"):
+                continue
+            titulo = job.get("title", "")
+            loc = f"Remote ({job.get('location', 'Global')})"
+            if prefiltrar(titulo, loc, keywords, excl_loc):
+                ofertas.append({
+                    "fuente": "Arbeitnow",
+                    "titulo": titulo,
+                    "empresa": job.get("company_name", ""),
+                    "ubicacion": loc,
+                    "url": job.get("url", ""),
+                    "descripcion": limpiar_html(job.get("description", ""))[:1300],
+                })
+    except Exception as e:
+        st.warning(f"Arbeitnow: {e}")
+    return ofertas
+
+
 def obtener_rss(feeds, keywords, excl_loc):
     ofertas = []
     for nombre, feed_url in feeds:
@@ -434,7 +634,7 @@ def construir_html(resultados, t):
         src = a_texto(o.get("fuente"))
         src_url = SOURCE_URLS.get(src, "#")
         cards += f"""
-        <div style="background:{bg};border:1px solid #d1d5db;border-left:5px solid {color};padding:14px;margin-bottom:14px;border-radius:6px;font-family:Arial,sans-serif;">
+        <div style="background:{bg};border:1px solid #d1d5db;border-left:5px solid {color};padding:14px;margin-bottom:14px;border-radius:6px;font-family:'DM Sans',Arial,sans-serif;">
           <h3 style="margin:0;">{badge}[{p}/10] {html.escape(a_texto(o['titulo']))}</h3>
           <p style="margin:6px 0;color:#374151;">
             <strong>{t['lbl_company']}:</strong> {html.escape(a_texto(o['empresa']))} ·
@@ -474,6 +674,11 @@ with st.sidebar:
     usar_jobicy = st.checkbox("Jobicy (Global) [🌐](https://jobicy.com)", value=True)
     usar_wwr = st.checkbox("We Work Remotely (RSS) [🌐](https://weworkremotely.com)", value=True)
     usar_rjlat = st.checkbox("RemoteJobs.lat (LATAM USD) [🌐](https://remotejobs.lat)", value=True)
+
+    st.caption(T["extra_sources"])
+    usar_wn = st.checkbox("Working Nomads [🌐](https://www.workingnomads.com/jobs)", value=False)
+    usar_muse = st.checkbox("The Muse (US / Remote) [🌐](https://www.themuse.com/search)", value=False)
+    usar_arbeit = st.checkbox("Arbeitnow (EU / Remote) [🌐](https://www.arbeitnow.com)", value=False)
     usar_indeed = st.checkbox(f"{T['src_indeed']} [🌐](https://ar.indeed.com)", value=False)
 
     max_ofertas = st.slider(T["max_label"], 9, 45, 21, step=3, help=T["max_help"])
@@ -499,10 +704,13 @@ with st.expander(T["expander_title"], expanded=not st.session_state["search_done
     with c_ex:
         st.write("")
         st.write("")
-        if st.button(T["btn_sample"], use_container_width=True):
-            st.session_state["keywords_input"] = EJEMPLO_KEYWORDS
-            st.session_state["perfil_input"] = EJEMPLO_PERFIL[lang]
-            st.rerun()
+        with st.popover(T["btn_sample"], use_container_width=True):
+            st.caption(T["sample_hint"])
+            for preset in PRESETS:
+                if st.button(preset[f"label_{lang}"], key=f"preset_{preset['id']}", use_container_width=True):
+                    st.session_state["keywords_input"] = preset["keywords"]
+                    st.session_state["perfil_input"] = preset[lang]
+                    st.rerun()
 
     if archivo_cv is not None:
         b1, b2 = st.columns(2)
@@ -579,6 +787,15 @@ if buscar_click:
             if feeds:
                 st.write("RSS Feeds...")
                 todas += obtener_rss(feeds, keywords, excl_loc)
+            if usar_wn:
+                st.write("Working Nomads...")
+                todas += obtener_working_nomads(keywords, excl_loc)
+            if usar_muse:
+                st.write("The Muse...")
+                todas += obtener_themuse(keywords, excl_loc)
+            if usar_arbeit:
+                st.write("Arbeitnow...")
+                todas += obtener_arbeitnow(keywords, excl_loc)
             if usar_indeed:
                 st.write("Indeed...")
                 todas += obtener_indeed(keywords, excl_loc)
