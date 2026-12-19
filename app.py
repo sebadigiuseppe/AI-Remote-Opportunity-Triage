@@ -1,3 +1,4 @@
+import os
 import re
 import json
 import time
@@ -198,16 +199,25 @@ Preferencias y Reglas:
 TEXTS = {
     "en": {
         "title": "🎯 AI Remote Opportunity Triage",
-        "subtitle": "Search global remote job boards instantly — add an optional free Gemini API Key for deep AI scoring & CV extraction.",
+        "subtitle": "Scan global remote job boards in seconds — unlock deep AI evaluation with a free Gemini API Key.",
+        "mode_card_free": (
+            "**⚡ Without API Key (Instant Mode)**\n\n"
+            "Searches 8+ remote boards and ranks jobs by title keyword & skill overlap. Zero setup required."
+        ),
+        "mode_card_ai": (
+            "**🤖 With a Free Gemini API Key (Deep AI Mode)**\n\n"
+            "Reads your **PDF resume automatically**, catches **hidden blockers** in descriptions (visas, 3rd languages, onsite clauses), "
+            "scores 1–10 highlighting **⭐ TOP MATCH**, and writes custom **CV talking points**.\n\n"
+            "👉 [Get a free key in 1 min](https://aistudio.google.com/apikey) and paste it in the left sidebar."
+        ),
         "setup_hdr": "Setup",
         "api_label": "Gemini API Key (Optional · Free)",
-        "api_ph": "Optional: paste AQ.Ab... or leave blank for Instant Mode",
-        "api_help_title": "Why add a Gemini Key? (Free, 1 min)",
+        "api_ph": "Optional: paste AQ.Ab... or leave blank",
+        "api_help_title": "How to get your free Gemini Key (1 min)",
         "api_help_body": (
-            "Without a key, the app uses **Instant Keyword Scoring**. Adding a free Gemini Key unlocks deep LLM fit analysis, red-flag detection, and AI resume extraction.\n\n"
             "1. Open [Google AI Studio](https://aistudio.google.com/apikey) and sign in with Google.\n"
             "2. Click **+ Create API key** → **Create API key in new project**.\n"
-            "3. Paste it above. *Stays only in your browser session and is never saved.*"
+            "3. Paste it above. *Stays only in your current browser tab and is never saved.*"
         ),
         "sources_hdr": "Job Sources",
         "sources_help": "Select which remote job boards to query. Click the 🌐 icon next to any board to open its homepage and cross-check listings directly.",
@@ -219,7 +229,7 @@ TEXTS = {
         "min_help": "Only displays jobs rated at or above this score (1–10). Scores of 9–10 with AI are highlighted as TOP MATCH.",
         "built_by": "Built by Sebastian Di Giuseppe, PMP®",
         "send_msg": "✉️ Send me a message",
-        "expander_title": "📝 Your Profile, Resume Upload & Search Filters (click to expand / collapse)",
+        "expander_title": "📝 Your Profile, Resume Upload & Search Filters",
         "upload_label": "Optional: Upload your Resume / Profile (.pdf, .txt, .md) to auto-fill below",
         "btn_sample": "✨ Load Sample Profile",
         "sample_hint": "Pick a quick template to test the search without entering personal details:",
@@ -240,7 +250,7 @@ TEXTS = {
         "status_collecting": "Collecting live remote listings...",
         "status_done": "unique listings found!",
         "prog_start": "Evaluating batches with Gemini AI...",
-        "mode_local_note": "⚡ Running in Instant Mode (No API Key). Results are ranked by keyword & skill overlap; paste a free Gemini key anytime for deep LLM analysis.",
+        "mode_local_note": "⚡ Running in Instant Mode (No API Key). Results are ranked by keyword & skill overlap; paste a free Gemini key in the sidebar anytime for deep LLM analysis.",
         "res_hdr": "Results",
         "info_empty": "No listings matched your filters and score threshold. Expand the top bar above to adjust keywords or lower the minimum score.",
         "btn_dl": "⬇️ Download HTML Briefing",
@@ -257,16 +267,25 @@ TEXTS = {
     },
     "es": {
         "title": "🎯 Filtro Inteligente de Empleos Remotos",
-        "subtitle": "Buscá empleos remotos al instante — agregá una Gemini API Key gratuita (opcional) para análisis profundo con IA.",
+        "subtitle": "Explorá portales globales en segundos — sumá una Gemini API Key gratuita para activar el análisis profundo con IA.",
+        "mode_card_free": (
+            "**⚡ Sin API Key (Modo Rápido)**\n\n"
+            "Busca en más de 8 portales y ordena ofertas por coincidencia de palabras clave y habilidades. Sin configurar nada."
+        ),
+        "mode_card_ai": (
+            "**🤖 Con Gemini API Key Gratis (Análisis Profundo con IA)**\n\n"
+            "Lee tu **CV en PDF automáticamente**, detecta **requisitos ocultos** en la letra chica (visa, 3er idioma, presencialidad), "
+            "puntúa del 1 al 10 destacando **⭐ TOP MATCH** y te dice **qué puntos resaltar al postular**.\n\n"
+            "👉 [Sacá tu clave gratis en 1 min](https://aistudio.google.com/apikey) y pegala en el menú izquierdo."
+        ),
         "setup_hdr": "Configuración",
         "api_label": "Gemini API Key (Opcional · Gratis)",
-        "api_ph": "Opcional: pegá AQ.Ab... o dejalo vacío (Modo Rápido)",
-        "api_help_title": "¿Para qué agregar una API Key? (Gratis, 1 min)",
+        "api_ph": "Opcional: pegá AQ.Ab... o dejalo vacío",
+        "api_help_title": "Cómo sacar tu API Key gratis (1 min)",
         "api_help_body": (
-            "Sin clave, la app usa **Modo Rápido por Coincidencia**. Con una Gemini Key gratis activás análisis profundo con IA, detección de requisitos ocultos y lectura inteligente de CV.\n\n"
             "1. Entrá a [Google AI Studio](https://aistudio.google.com/apikey) con tu cuenta de Google.\n"
             "2. Tocá **+ Create API key** → **Create API key in new project**.\n"
-            "3. Pegala arriba. *Vive solo en tu sesión del navegador y nunca se guarda.*"
+            "3. Pegala arriba. *Vive solo en tu pestaña actual y nunca se guarda.*"
         ),
         "sources_hdr": "Fuentes de Empleo",
         "sources_help": "Elegí qué portales consultar. Hacé click en el ícono 🌐 al lado de cada portal para abrir su web y verificar ofertas directamente.",
@@ -278,7 +297,7 @@ TEXTS = {
         "min_help": "Muestra solo ofertas con este puntaje o superior (1–10). Con IA, los puntajes 9 y 10 se destacan como TOP MATCH.",
         "built_by": "Creado por Sebastian Di Giuseppe, PMP®",
         "send_msg": "✉️ Escribime un mensaje",
-        "expander_title": "📝 Tu Perfil, Subida de CV y Filtros de Búsqueda (click para expandir / colapsar)",
+        "expander_title": "📝 Tu Perfil, Subida de CV y Filtros de Búsqueda",
         "upload_label": "Opcional: Subí tu CV / Perfil (.pdf, .txt, .md) para completar automáticamente abajo",
         "btn_sample": "✨ Cargar Ejemplo",
         "sample_hint": "Elegí un perfil rápido para probar la búsqueda sin exponer tus datos reales:",
@@ -299,7 +318,7 @@ TEXTS = {
         "status_collecting": "Recolectando ofertas remotas en vivo...",
         "status_done": "ofertas únicas encontradas!",
         "prog_start": "Evaluando lotes con Gemini IA...",
-        "mode_local_note": "⚡ Corriendo en Modo Rápido (Sin API Key). Las ofertas se puntúan por coincidencia de palabras clave y habilidades; pegá una Gemini Key gratis cuando quieras análisis profundo con IA.",
+        "mode_local_note": "⚡ Corriendo en Modo Rápido (Sin API Key). Las ofertas se puntúan por coincidencia de palabras clave y habilidades; pegá una Gemini Key gratis en el menú izquierdo cuando quieras análisis profundo con IA.",
         "res_hdr": "Resultados",
         "info_empty": "Ninguna oferta pasó tus filtros y puntaje mínimo. Expandí la barra de arriba para ajustar palabras clave o bajar el puntaje.",
         "btn_dl": "⬇️ Descargar Reporte HTML",
@@ -321,10 +340,12 @@ if "lang" not in st.session_state:
     st.session_state["lang"] = qp_lang if qp_lang in ("en", "es") else "en"
 
 for clave, valor_default in {
+    "api_key_input": os.getenv("GEMINI_API_KEY", ""),
     "keywords_input": "",
     "excl_loc_input": "us only, usa only, united states only, uk only, canada only, onsite, hybrid",
     "perfil_input": "",
     "search_done": False,
+    "run_search_now": False,
     "used_local_mode": False,
 }.items():
     if clave not in st.session_state:
@@ -702,7 +723,7 @@ with st.sidebar:
             st.rerun()
 
     st.header(T["setup_hdr"])
-    api_key = st.text_input(T["api_label"], type="password", placeholder=T["api_ph"])
+    api_key = st.text_input(T["api_label"], key="api_key_input", type="password", placeholder=T["api_ph"])
     with st.expander(T["api_help_title"]):
         st.markdown(T["api_help_body"])
 
@@ -733,6 +754,14 @@ with st.sidebar:
 # ==================== CABECERA ====================
 st.title(T["title"])
 st.caption(T["subtitle"])
+
+# Comparativa visible cuando no hay API Key ni búsqueda en curso
+if not api_key.strip() and not st.session_state["search_done"]:
+    c_m1, c_m2 = st.columns(2)
+    with c_m1:
+        st.info(T["mode_card_free"])
+    with c_m2:
+        st.success(T["mode_card_ai"])
 
 # ==================== PANEL COLAPSABLE DE PERFIL ====================
 with st.expander(T["expander_title"], expanded=not st.session_state["search_done"]):
@@ -792,104 +821,110 @@ with st.expander(T["expander_title"], expanded=not st.session_state["search_done
     perfil_txt = st.text_area(T["prof_label"], key="perfil_input", height=180, placeholder=T["prof_ph"])
     buscar_click = st.button(T["btn_search"], type="primary")
 
-# ==================== EJECUCIÓN DE BÚSQUEDA ====================
+# Colapsa inmediatamente al iniciar la búsqueda
 if buscar_click:
-    if not keywords_str.strip() and not perfil_txt.strip():
+    if not st.session_state.get("keywords_input", "").strip() and not st.session_state.get("perfil_input", "").strip():
         st.warning(T["warn_no_input"])
     else:
-        keywords = [k.strip().lower() for k in keywords_str.split(",") if k.strip()]
-        excl_loc = [e.strip().lower() for e in excl_loc_str.split(",") if e.strip()]
+        st.session_state["search_done"] = True
+        st.session_state["run_search_now"] = True
+        st.rerun()
 
-        todas = []
-        with st.status(T["status_collecting"], expanded=True) as status:
-            if usar_remotive:
-                st.write("Remotive...")
-                todas += obtener_remotive(keywords, excl_loc)
-            if usar_himalayas:
-                st.write("Himalayas...")
-                todas += obtener_himalayas(keywords, excl_loc)
-            if usar_jobicy:
-                st.write("Jobicy...")
-                todas += obtener_jobicy(keywords, excl_loc)
-            feeds = []
-            if usar_wwr:
-                feeds += [
-                    ("We Work Remotely (CS)", "https://weworkremotely.com/categories/remote-customer-support-jobs.rss"),
-                    ("We Work Remotely (Mgmt)", "https://weworkremotely.com/categories/remote-management-and-finance-jobs.rss"),
-                    ("We Work Remotely (Product)", "https://weworkremotely.com/categories/remote-product-jobs.rss"),
-                ]
-            if usar_rjlat:
-                feeds.append(("RemoteJobs.lat", "https://remotejobs.lat/rss.xml"))
-            if feeds:
-                st.write("RSS Feeds...")
-                todas += obtener_rss(feeds, keywords, excl_loc)
-            if usar_wn:
-                st.write("Working Nomads...")
-                todas += obtener_working_nomads(keywords, excl_loc)
-            if usar_muse:
-                st.write("The Muse...")
-                todas += obtener_themuse(keywords, excl_loc)
-            if usar_arbeit:
-                st.write("Arbeitnow...")
-                todas += obtener_arbeitnow(keywords, excl_loc)
-            if usar_indeed:
-                st.write("Indeed...")
-                todas += obtener_indeed(keywords, excl_loc)
+# ==================== EJECUCIÓN DE BÚSQUEDA ====================
+if st.session_state.get("run_search_now"):
+    st.session_state["run_search_now"] = False
+    keywords_val = st.session_state.get("keywords_input", "")
+    excl_loc_val = st.session_state.get("excl_loc_input", "")
+    perfil_val = st.session_state.get("perfil_input", "")
+    api_val = st.session_state.get("api_key_input", "").strip()
 
-            unicas = []
-            vistas = set()
-            for o in todas:
-                if o["url"] and o["url"] not in vistas:
-                    vistas.add(o["url"])
-                    unicas.append(o)
-            status.update(label=f"{len(unicas)} {T['status_done']}", state="complete")
+    keywords = [k.strip().lower() for k in keywords_val.split(",") if k.strip()]
+    excl_loc = [e.strip().lower() for e in excl_loc_val.split(",") if e.strip()]
 
-        a_evaluar = unicas[:max_ofertas]
-        if not a_evaluar:
-            st.session_state["resultados"] = []
-            st.session_state["used_local_mode"] = not bool(api_key.strip())
-            st.session_state["search_done"] = True
-            st.rerun()
-        elif not api_key.strip():
-            aprobadas = []
-            for o in a_evaluar:
-                ev = evaluar_sin_ia(perfil_txt, keywords, o, lang)
-                if ev["puntaje"] >= puntaje_min:
-                    aprobadas.append({"oferta": o, "eval": ev})
-            aprobadas.sort(key=lambda x: x["eval"]["puntaje"], reverse=True)
-            st.session_state["resultados"] = aprobadas
-            st.session_state["used_local_mode"] = True
-            st.session_state["search_done"] = True
-            st.rerun()
-        else:
-            client = genai.Client(api_key=api_key.strip(), http_options=types.HttpOptions(timeout=30_000))
-            aprobadas = []
-            tam_lote = 3
-            total_lotes = (len(a_evaluar) + tam_lote - 1) // tam_lote
-            barra = st.progress(0, text=T["prog_start"])
+    todas = []
+    with st.status(T["status_collecting"], expanded=True) as status:
+        if usar_remotive:
+            st.write("Remotive...")
+            todas += obtener_remotive(keywords, excl_loc)
+        if usar_himalayas:
+            st.write("Himalayas...")
+            todas += obtener_himalayas(keywords, excl_loc)
+        if usar_jobicy:
+            st.write("Jobicy...")
+            todas += obtener_jobicy(keywords, excl_loc)
+        feeds = []
+        if usar_wwr:
+            feeds += [
+                ("We Work Remotely (CS)", "https://weworkremotely.com/categories/remote-customer-support-jobs.rss"),
+                ("We Work Remotely (Mgmt)", "https://weworkremotely.com/categories/remote-management-and-finance-jobs.rss"),
+                ("We Work Remotely (Product)", "https://weworkremotely.com/categories/remote-product-jobs.rss"),
+            ]
+        if usar_rjlat:
+            feeds.append(("RemoteJobs.lat", "https://remotejobs.lat/rss.xml"))
+        if feeds:
+            st.write("RSS Feeds...")
+            todas += obtener_rss(feeds, keywords, excl_loc)
+        if usar_wn:
+            st.write("Working Nomads...")
+            todas += obtener_working_nomads(keywords, excl_loc)
+        if usar_muse:
+            st.write("The Muse...")
+            todas += obtener_themuse(keywords, excl_loc)
+        if usar_arbeit:
+            st.write("Arbeitnow...")
+            todas += obtener_arbeitnow(keywords, excl_loc)
+        if usar_indeed:
+            st.write("Indeed...")
+            todas += obtener_indeed(keywords, excl_loc)
 
-            for n, i in enumerate(range(0, len(a_evaluar), tam_lote), start=1):
-                lote_o = a_evaluar[i:i+tam_lote]
-                lote_p = [
-                    {"index": idx, "titulo": o["titulo"], "empresa": o["empresa"], "ubicacion": o["ubicacion"], "descripcion": o["descripcion"]}
-                    for idx, o in enumerate(lote_o)
-                ]
-                try:
-                    evals, modelo_usado = evaluar_lote(client, perfil_txt, lote_p, T["ai_lang"])
-                    for ev in evals:
-                        idx_real = int(ev["index"])
-                        if 0 <= idx_real < len(lote_o) and int(ev.get("puntaje", 0)) >= puntaje_min:
-                            aprobadas.append({"oferta": lote_o[idx_real], "eval": ev})
-                    barra.progress(n / total_lotes, text=f"{n}/{total_lotes} ({modelo_usado}) · Matches: {len(aprobadas)}")
-                except Exception as e:
-                    barra.progress(n / total_lotes, text=f"{n}/{total_lotes} skipped: {str(e)[:60]}")
-                time.sleep(1.2)
+        unicas = []
+        vistas = set()
+        for o in todas:
+            if o["url"] and o["url"] not in vistas:
+                vistas.add(o["url"])
+                unicas.append(o)
+        status.update(label=f"{len(unicas)} {T['status_done']}", state="complete")
 
-            aprobadas.sort(key=lambda x: int(x["eval"].get("puntaje", 0)), reverse=True)
-            st.session_state["resultados"] = aprobadas
-            st.session_state["used_local_mode"] = False
-            st.session_state["search_done"] = True
-            st.rerun()
+    a_evaluar = unicas[:max_ofertas]
+    if not a_evaluar:
+        st.session_state["resultados"] = []
+        st.session_state["used_local_mode"] = not bool(api_val)
+    elif not api_val:
+        aprobadas = []
+        for o in a_evaluar:
+            ev = evaluar_sin_ia(perfil_val, keywords, o, lang)
+            if ev["puntaje"] >= puntaje_min:
+                aprobadas.append({"oferta": o, "eval": ev})
+        aprobadas.sort(key=lambda x: x["eval"]["puntaje"], reverse=True)
+        st.session_state["resultados"] = aprobadas
+        st.session_state["used_local_mode"] = True
+    else:
+        client = genai.Client(api_key=api_val, http_options=types.HttpOptions(timeout=30_000))
+        aprobadas = []
+        tam_lote = 3
+        total_lotes = (len(a_evaluar) + tam_lote - 1) // tam_lote
+        barra = st.progress(0, text=T["prog_start"])
+
+        for n, i in enumerate(range(0, len(a_evaluar), tam_lote), start=1):
+            lote_o = a_evaluar[i:i+tam_lote]
+            lote_p = [
+                {"index": idx, "titulo": o["titulo"], "empresa": o["empresa"], "ubicacion": o["ubicacion"], "descripcion": o["descripcion"]}
+                for idx, o in enumerate(lote_o)
+            ]
+            try:
+                evals, modelo_usado = evaluar_lote(client, perfil_val, lote_p, T["ai_lang"])
+                for ev in evals:
+                    idx_real = int(ev["index"])
+                    if 0 <= idx_real < len(lote_o) and int(ev.get("puntaje", 0)) >= puntaje_min:
+                        aprobadas.append({"oferta": lote_o[idx_real], "eval": ev})
+                barra.progress(n / total_lotes, text=f"{n}/{total_lotes} ({modelo_usado}) · Matches: {len(aprobadas)}")
+            except Exception as e:
+                barra.progress(n / total_lotes, text=f"{n}/{total_lotes} skipped: {str(e)[:60]}")
+            time.sleep(1.2)
+
+        aprobadas.sort(key=lambda x: int(x["eval"].get("puntaje", 0)), reverse=True)
+        st.session_state["resultados"] = aprobadas
+        st.session_state["used_local_mode"] = False
 
 # ==================== RESULTADOS ====================
 if "resultados" in st.session_state:
