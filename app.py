@@ -16,7 +16,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Tipografía Space Grotesk (títulos) + DM Sans (cuerpo) sin afectar íconos nativos de Streamlit
 st.markdown(
     """
     <style>
@@ -199,25 +198,25 @@ Preferencias y Reglas:
 TEXTS = {
     "en": {
         "title": "🎯 AI Remote Opportunity Triage",
-        "subtitle": "Bring Your Own Gemini API Key · Aggregates global remote job boards and scores them against your profile & wishes.",
+        "subtitle": "Search global remote job boards instantly — add an optional free Gemini API Key for deep AI scoring & CV extraction.",
         "setup_hdr": "Setup",
-        "api_label": "Gemini API Key (Free)",
-        "api_ph": "Paste your AQ.Ab... or AIza... key",
-        "api_help_title": "How to get a free Gemini Key (1 min)",
+        "api_label": "Gemini API Key (Optional · Free)",
+        "api_ph": "Optional: paste AQ.Ab... or leave blank for Instant Mode",
+        "api_help_title": "Why add a Gemini Key? (Free, 1 min)",
         "api_help_body": (
+            "Without a key, the app uses **Instant Keyword Scoring**. Adding a free Gemini Key unlocks deep LLM fit analysis, red-flag detection, and AI resume extraction.\n\n"
             "1. Open [Google AI Studio](https://aistudio.google.com/apikey) and sign in with Google.\n"
-            "2. Accept the Terms of Service.\n"
-            "3. Click **+ Create API key** → choose **Create API key in new project**.\n"
-            "4. Paste it above. *Your key stays only in your active browser session and is never stored.*"
+            "2. Click **+ Create API key** → **Create API key in new project**.\n"
+            "3. Paste it above. *Stays only in your browser session and is never saved.*"
         ),
         "sources_hdr": "Job Sources",
         "sources_help": "Select which remote job boards to query. Click the 🌐 icon next to any board to open its homepage and cross-check listings directly.",
         "extra_sources": "Additional sources (off by default):",
         "src_indeed": "Indeed (Local runs only)",
         "max_label": "Max listings to score per run",
-        "max_help": "Controls how many pre-filtered openings are sent to Gemini AI per search. Lower numbers run faster and conserve your free API quota.",
+        "max_help": "Controls how many pre-filtered openings are evaluated per search. Lower numbers run faster and conserve free API quota.",
         "min_label": "Minimum fit score",
-        "min_help": "Only displays jobs rated at or above this score (1–10). Scores of 9–10 are highlighted as TOP MATCH.",
+        "min_help": "Only displays jobs rated at or above this score (1–10). Scores of 9–10 with AI are highlighted as TOP MATCH.",
         "built_by": "Built by Sebastian Di Giuseppe, PMP®",
         "send_msg": "✉️ Send me a message",
         "expander_title": "📝 Your Profile, Resume Upload & Search Filters (click to expand / collapse)",
@@ -226,7 +225,7 @@ TEXTS = {
         "sample_hint": "Pick a quick template to test the search without entering personal details:",
         "btn_ai_extract": "🤖 Extract & Auto-Fill with Gemini AI",
         "btn_raw_extract": "📄 Load Raw Text from File (No AI)",
-        "warn_no_key_extract": "Enter your Gemini API Key in the left sidebar first (or click 'Load Raw Text').",
+        "warn_no_key_extract": "Paste a Gemini API Key in the left sidebar for AI extraction, or click 'Load Raw Text' right next to it.",
         "spinner_extract": "Reading file and structuring profile...",
         "warn_no_pdf_text": "No selectable text found in PDF (it may be an image scan). Please paste text manually.",
         "ok_extracted": "Profile and keywords extracted! Review below and run your search.",
@@ -237,11 +236,11 @@ TEXTS = {
         "prof_label": "Your Profile, Experience, Languages & Wishes / Hard Rules",
         "prof_ph": "Example:\n- 5+ years as a Full-Stack Developer / Marketing Manager / AI Engineer\n- Fluent English & Spanish\n- Must be 100% remote compatible with LATAM / EST\n- Reject roles requiring US work authorization or relocation",
         "btn_search": "🚀 Search & Evaluate Opportunities",
-        "err_no_key": "Please enter your free Gemini API Key in the left sidebar first.",
-        "warn_no_prof": "Please enter your profile/preferences (or upload a resume / load a sample profile) first.",
+        "warn_no_input": "Please enter Target Keywords or your Profile (or pick a Sample Profile above) first.",
         "status_collecting": "Collecting live remote listings...",
         "status_done": "unique listings found!",
         "prog_start": "Evaluating batches with Gemini AI...",
+        "mode_local_note": "⚡ Running in Instant Mode (No API Key). Results are ranked by keyword & skill overlap; paste a free Gemini key anytime for deep LLM analysis.",
         "res_hdr": "Results",
         "info_empty": "No listings matched your filters and score threshold. Expand the top bar above to adjust keywords or lower the minimum score.",
         "btn_dl": "⬇️ Download HTML Briefing",
@@ -253,30 +252,30 @@ TEXTS = {
         "lbl_fit": "Fit Analysis",
         "lbl_points": "Key Talking Points",
         "btn_open": "Open Job Listing →",
-        "html_title": "AI Filtered Opportunities",
+        "html_title": "Filtered Remote Opportunities",
         "ai_lang": "English",
     },
     "es": {
         "title": "🎯 Filtro Inteligente de Empleos Remotos",
-        "subtitle": "Usá tu propia API Key gratuita de Gemini · Reúne ofertas remotas globales y las puntúa según tu perfil y preferencias.",
+        "subtitle": "Buscá empleos remotos al instante — agregá una Gemini API Key gratuita (opcional) para análisis profundo con IA.",
         "setup_hdr": "Configuración",
-        "api_label": "Gemini API Key (Gratis)",
-        "api_ph": "Pegá tu clave AQ.Ab... o AIza...",
-        "api_help_title": "Cómo sacar tu API Key gratis (1 min)",
+        "api_label": "Gemini API Key (Opcional · Gratis)",
+        "api_ph": "Opcional: pegá AQ.Ab... o dejalo vacío (Modo Rápido)",
+        "api_help_title": "¿Para qué agregar una API Key? (Gratis, 1 min)",
         "api_help_body": (
+            "Sin clave, la app usa **Modo Rápido por Coincidencia**. Con una Gemini Key gratis activás análisis profundo con IA, detección de requisitos ocultos y lectura inteligente de CV.\n\n"
             "1. Entrá a [Google AI Studio](https://aistudio.google.com/apikey) con tu cuenta de Google.\n"
-            "2. Aceptá los Términos de Servicio.\n"
-            "3. Tocá **+ Create API key** → elegí **Create API key in new project**.\n"
-            "4. Pegala arriba. *Tu clave vive solo en tu navegador actual y nunca se guarda.*"
+            "2. Tocá **+ Create API key** → **Create API key in new project**.\n"
+            "3. Pegala arriba. *Vive solo en tu sesión del navegador y nunca se guarda.*"
         ),
         "sources_hdr": "Fuentes de Empleo",
         "sources_help": "Elegí qué portales consultar. Hacé click en el ícono 🌐 al lado de cada portal para abrir su web y verificar ofertas directamente.",
         "extra_sources": "Fuentes adicionales (desactivadas por defecto):",
         "src_indeed": "Indeed (Solo ejecución local)",
         "max_label": "Máximo de ofertas a evaluar",
-        "max_help": "Controla cuántas vacantes pre-filtradas se envían a Gemini por búsqueda. Números menores corren más rápido y cuidan tu cuota gratuita.",
+        "max_help": "Controla cuántas vacantes pre-filtradas se evalúan por búsqueda. Números menores corren más rápido y cuidan tu cuota gratuita.",
         "min_label": "Puntaje mínimo de encaje",
-        "min_help": "Muestra solo ofertas con este puntaje o superior (1–10). Los puntajes 9 y 10 se destacan como TOP MATCH.",
+        "min_help": "Muestra solo ofertas con este puntaje o superior (1–10). Con IA, los puntajes 9 y 10 se destacan como TOP MATCH.",
         "built_by": "Creado por Sebastian Di Giuseppe, PMP®",
         "send_msg": "✉️ Escribime un mensaje",
         "expander_title": "📝 Tu Perfil, Subida de CV y Filtros de Búsqueda (click para expandir / colapsar)",
@@ -285,7 +284,7 @@ TEXTS = {
         "sample_hint": "Elegí un perfil rápido para probar la búsqueda sin exponer tus datos reales:",
         "btn_ai_extract": "🤖 Extraer y Autocompletar con IA",
         "btn_raw_extract": "📄 Cargar Texto Crudo (Sin IA)",
-        "warn_no_key_extract": "Pegá primero tu Gemini API Key en el menú izquierdo (o tocá 'Cargar Texto Crudo').",
+        "warn_no_key_extract": "Pegá una Gemini API Key en el menú izquierdo para usar IA, o tocá 'Cargar Texto Crudo'.",
         "spinner_extract": "Leyendo archivo y estructurando perfil...",
         "warn_no_pdf_text": "No se encontró texto seleccionable en el PDF (puede ser una imagen escaneada). Pegá tu texto manualmente.",
         "ok_extracted": "¡Perfil y palabras clave extraídas! Revisá abajo y corré tu búsqueda.",
@@ -296,11 +295,11 @@ TEXTS = {
         "prof_label": "Tu Perfil, Experiencia, Idiomas y Deseos / Reglas Duras",
         "prof_ph": "Ejemplo:\n- +5 años como Software Developer / Marketing Manager / AI Engineer\n- Español nativo e Inglés fluido\n- Debe ser 100% remoto compatible con LATAM / huso horario de América\n- Descartar si exige visa de EE.UU. o relocalización",
         "btn_search": "🚀 Buscar y Evaluar Oportunidades",
-        "err_no_key": "Ingresá primero tu Gemini API Key gratuita en el menú izquierdo.",
-        "warn_no_prof": "Completá tu perfil/preferencias (o subí un CV / cargá un ejemplo) antes de buscar.",
+        "warn_no_input": "Completá palabras clave o tu perfil (o elegí un Perfil de Ejemplo arriba) antes de buscar.",
         "status_collecting": "Recolectando ofertas remotas en vivo...",
         "status_done": "ofertas únicas encontradas!",
         "prog_start": "Evaluando lotes con Gemini IA...",
+        "mode_local_note": "⚡ Corriendo en Modo Rápido (Sin API Key). Las ofertas se puntúan por coincidencia de palabras clave y habilidades; pegá una Gemini Key gratis cuando quieras análisis profundo con IA.",
         "res_hdr": "Resultados",
         "info_empty": "Ninguna oferta pasó tus filtros y puntaje mínimo. Expandí la barra de arriba para ajustar palabras clave o bajar el puntaje.",
         "btn_dl": "⬇️ Descargar Reporte HTML",
@@ -312,7 +311,7 @@ TEXTS = {
         "lbl_fit": "Análisis de encaje",
         "lbl_points": "Puntos clave a destacar",
         "btn_open": "Ver oferta →",
-        "html_title": "Oportunidades Filtradas por IA",
+        "html_title": "Oportunidades Remotas Filtradas",
         "ai_lang": "Spanish",
     }
 }
@@ -326,6 +325,7 @@ for clave, valor_default in {
     "excl_loc_input": "us only, usa only, united states only, uk only, canada only, onsite, hybrid",
     "perfil_input": "",
     "search_done": False,
+    "used_local_mode": False,
 }.items():
     if clave not in st.session_state:
         st.session_state[clave] = valor_default
@@ -585,6 +585,44 @@ def obtener_indeed(keywords, excl_loc):
     return ofertas
 
 
+def evaluar_sin_ia(perfil, keywords, oferta, lang_code):
+    texto = f"{oferta['titulo']} {oferta['ubicacion']} {oferta['descripcion']}".lower()
+    loc_l = oferta["ubicacion"].lower()
+
+    stopwords = {
+        "with", "that", "this", "from", "your", "have", "must", "only", "more", "years",
+        "para", "como", "con", "los", "las", "una", "uno", "del", "que", "por", "sobre",
+        "debe", "ser", "sin", "sus", "role", "roles", "profile", "perfil", "sample", "ejemplo",
+        "experience", "experiencia", "languages", "idiomas", "rules", "reglas", "score", "puntaje",
+        "remote", "remoto", "fluent", "fluido"
+    }
+    tokens_perfil = set(re.findall(r"[a-zA-Záéíóúñ]{4,}", perfil.lower())) - stopwords
+    coinc_kw = [k for k in keywords if k in texto]
+    coinc_skills = [w for w in tokens_perfil if w in texto]
+
+    puntaje = 4
+    puntaje += min(2, len(coinc_kw))
+    puntaje += min(2, len(coinc_skills) // 3)
+    if any(r in loc_l for r in ("worldwide", "anywhere", "latam", "latin america", "americas", "argentina")):
+        puntaje += 1
+    puntaje = max(1, min(8, puntaje))
+
+    top_hits = ", ".join((coinc_kw + sorted(coinc_skills))[:5]) or "remote keywords"
+    if lang_code == "es":
+        return {
+            "puntaje": puntaje,
+            "enfoque": "Coincidencia Rápida (Sin IA)",
+            "motivo": f"Coincidencia local automática sin API key (términos detectados: {top_hits}).",
+            "destacar": f"Verificar elegibilidad geográfica y resaltar: {top_hits}.",
+        }
+    return {
+        "puntaje": puntaje,
+        "enfoque": "Instant Match (No-AI Mode)",
+        "motivo": f"Automatic local keyword/skill match without API key (matched: {top_hits}).",
+        "destacar": f"Verify region eligibility and emphasize: {top_hits}.",
+    }
+
+
 def evaluar_lote(client, perfil, lote, idioma_salida):
     prompt = f"""
 You are an expert remote tech recruiter advisor. Score each job offer against this candidate's profile and preferences.
@@ -687,7 +725,7 @@ with st.sidebar:
     st.divider()
     st.markdown(
         f"**{T['built_by']}**\n\n"
-        f"[LinkedIn](https://www.linkedin.com/in/sebadigiuseppe) · "
+        f"[LinkedIn](https://www.linkedin.com/in/sebadigiuseppe/) · "
         f"[{T['send_msg']}](mailto:scanevaro87@gmail.com?subject=AI%20Opportunity%20Triage%20App)\n\n"
         "`scanevaro87@gmail.com`"
     )
@@ -756,10 +794,8 @@ with st.expander(T["expander_title"], expanded=not st.session_state["search_done
 
 # ==================== EJECUCIÓN DE BÚSQUEDA ====================
 if buscar_click:
-    if not api_key.strip():
-        st.error(T["err_no_key"])
-    elif not perfil_txt.strip():
-        st.warning(T["warn_no_prof"])
+    if not keywords_str.strip() and not perfil_txt.strip():
+        st.warning(T["warn_no_input"])
     else:
         keywords = [k.strip().lower() for k in keywords_str.split(",") if k.strip()]
         excl_loc = [e.strip().lower() for e in excl_loc_str.split(",") if e.strip()]
@@ -811,6 +847,18 @@ if buscar_click:
         a_evaluar = unicas[:max_ofertas]
         if not a_evaluar:
             st.session_state["resultados"] = []
+            st.session_state["used_local_mode"] = not bool(api_key.strip())
+            st.session_state["search_done"] = True
+            st.rerun()
+        elif not api_key.strip():
+            aprobadas = []
+            for o in a_evaluar:
+                ev = evaluar_sin_ia(perfil_txt, keywords, o, lang)
+                if ev["puntaje"] >= puntaje_min:
+                    aprobadas.append({"oferta": o, "eval": ev})
+            aprobadas.sort(key=lambda x: x["eval"]["puntaje"], reverse=True)
+            st.session_state["resultados"] = aprobadas
+            st.session_state["used_local_mode"] = True
             st.session_state["search_done"] = True
             st.rerun()
         else:
@@ -839,7 +887,7 @@ if buscar_click:
 
             aprobadas.sort(key=lambda x: int(x["eval"].get("puntaje", 0)), reverse=True)
             st.session_state["resultados"] = aprobadas
-            st.session_state["html_report"] = construir_html(aprobadas, T)
+            st.session_state["used_local_mode"] = False
             st.session_state["search_done"] = True
             st.rerun()
 
@@ -849,6 +897,9 @@ if "resultados" in st.session_state:
     top_count = sum(1 for item in res if int(item["eval"].get("puntaje", 0)) >= 9)
     sub = f"⭐ Top Matches (9-10): {top_count} · Total: {len(res)}" if top_count else f"Total: {len(res)}"
     st.subheader(f"{T['res_hdr']} — {sub}")
+
+    if st.session_state.get("used_local_mode"):
+        st.info(T["mode_local_note"])
 
     if not res:
         st.info(T["info_empty"])
